@@ -21,6 +21,7 @@ jobs:
         cd android
         chmod +x gradlew
         echo "sdk.dir=$ANDROID_HOME" > local.properties
+        bash ../patch-kotlin.sh
         ./gradlew assembleDebug
     - uses: actions/upload-artifact@v4
       with:
