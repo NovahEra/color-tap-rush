@@ -9,13 +9,20 @@ jobs:
         with: {node-version: '20'}
       - uses: actions/setup-java@v4
         with: {distribution: 'temurin', java-version: '17'}
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          cmdline-tools-version: 11076708
-      - run: npm install && npm install @capacitor/core @capacitor/android && npm install -g @capacitor/cli
-      - run: npx cap add android || true && npx cap sync
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      
+      - name: Install npm dependencies
+        run: npm install && npm install @capacitor/core @capacitor/android && npm install -g @capacitor/cli
+      
+      - name: Setup Capacitor
+        run: npx cap add android || true && npx cap sync
+        
+      - name: Build with Gradle
+        run: |
+          cd android
+          chmod +x gradlew
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          ./gradlew assembleDebug
+          
       - uses: actions/upload-artifact@v4
         with:
           name: apk
